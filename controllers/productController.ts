@@ -13,3 +13,18 @@ export async function renderProduct(req: Request, res: Response) {
 
   res.render("product", { product });
 }
+
+export async function getOneBySlug(
+  req: Request<{ slug: string }>,
+  res: Response,
+) {
+  const { slug } = req.params;
+
+  const product = await productService.getProductBySlug(slug);
+
+  if (!product) {
+    return res.json({ error: "Producto no encontrado" });
+  }
+
+  return res.json({ data: product });
+}

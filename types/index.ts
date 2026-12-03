@@ -11,6 +11,7 @@ export interface Product {
   id: number;
   name: string;
   imgSrc: string;
+  slug: string;
   // * Debe expresarse en centavos
   price: number;
   description: string;

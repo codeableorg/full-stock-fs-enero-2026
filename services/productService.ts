@@ -31,3 +31,10 @@ export async function getProductById(productId: number) {
 
   return { ...product, price: product.price / 100 };
 }
+
+export async function getProductBySlug(slug: string) {
+  const product = await productRepository.findBySlug(slug);
+  if (!product) return product;
+
+  return { ...product };
+}

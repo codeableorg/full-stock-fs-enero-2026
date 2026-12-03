@@ -1,0 +1,22 @@
+-- ALTER TABLE products ADD COLUMN slug VARCHAR;
+-- ALTER TABLE products
+-- ADD COLUMN IF NOT EXISTS slug VARCHAR;
+-- ALTER TABLE products
+-- ALTER COLUMN created_at TYPE DATE USING created_at::date;
+-- ALTER TABLE products
+-- ALTER COLUMN updated_at TYPE DATE USING created_at::date;
+-- UPDATE products
+-- SET slug = 'polo-1'
+-- WHERE id = 1;
+-- UPDATE products
+-- SET slug = 'polo-2'
+-- WHERE id = 2;
+-- UPDATE products
+-- SET slug = 'polo-3'
+-- WHERE id = 3;
+-- UPDATE products
+-- SET slug = 'polo-4'
+-- WHERE id = 4;
+-- UPDATE products
+-- SET slug = 'polo-5'
+-- WHERE id = 5;
