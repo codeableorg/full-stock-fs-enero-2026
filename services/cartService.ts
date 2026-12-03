@@ -1,7 +1,7 @@
 import * as cartRepository from "../repositories/cartRepository.ts";
 import * as productRepository from "../repositories/productRepository.ts";
 import { AppError } from "../utils/errorUtils.ts";
-import type { Cart } from "../types/index.ts";
+import type { Cart, Product } from "../types/index.ts";
 
 interface HydrateCartItem {
   productId: number;
@@ -10,6 +10,20 @@ interface HydrateCartItem {
   name: string;
   price: number;
   quantity: number;
+}
+
+interface HydrateCartItemApi {
+  id: string;
+  quantity: number;
+  lineTotal?: number;
+  product?: Omit<Product, "description" | "categoryId" | "features">;
+}
+
+interface HydrateCartApi {
+  id: number;
+  items: HydrateCartItemApi[];
+  totalQuantity: number;
+  totalPrice: number;
 }
 
 export interface HydrateCart extends Omit<Cart, "items"> {
@@ -48,6 +62,40 @@ async function hydrateCart(cart: Cart): Promise<HydrateCart> {
   return { ...cart, items: enrichedItems, total };
 }
 
+async function hydrateApiCart(cart: Cart): Promise<HydrateCartApi> {
+  const products = await productRepository.findAll();
+
+  const cartWithProducts = cart.items.map((item): HydrateCartItemApi | null => {
+    const product = products.find((product) => product.id === item.productId);
+    if (!product) return null;
+
+    return {
+      id: `${item.cartId}-${item.productId}`,
+      quantity: item.quantity,
+      lineTotal: item.lineTotal!,
+      product: {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        imgSrc: product.imgSrc,
+      },
+    };
+  });
+
+  console.log({ cartWithProducts });
+  const enrichedItems = cartWithProducts.filter((item) => item !== null);
+
+  const total = calculateCartTotalApi({ items: enrichedItems });
+
+  return {
+    ...cart,
+    items: enrichedItems,
+    totalQuantity: enrichedItems.length,
+    totalPrice: total,
+  };
+}
+
 // todo: Revisar si esta logica es totalmente necesario o reduce lineas de codigo
 // ? Revisar si se puede remover Cart por si rompe otras partes de la app
 function toPersistable(cart: Cart): Cart {
@@ -61,9 +109,22 @@ function toPersistable(cart: Cart): Cart {
   };
 }
 
+export async function getOneCart(cartId: number) {
+  const cart = (await cartRepository.find(cartId)) || { id: cartId, items: [] };
+
+  return hydrateApiCart(cart);
+}
+
 export async function getCart(cartId: number) {
   const cart = (await cartRepository.find(cartId)) || { id: cartId, items: [] };
   return hydrateCart(cart);
+}
+
+export function calculateCartTotalApi(cart: { items: HydrateCartItemApi[] }) {
+  return (cart.items || []).reduce(
+    (total, item) => total + item.lineTotal! * item.quantity,
+    0,
+  );
 }
 
 export function calculateCartTotal(cart: { items: HydrateCartItem[] }) {

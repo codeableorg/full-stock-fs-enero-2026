@@ -28,6 +28,8 @@ export interface Cart {
 export interface CartItem {
   productId: number;
   quantity: number;
+  cartId?: number;
+  lineTotal?: number;
 }
 
 export interface User {

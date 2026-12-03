@@ -6,7 +6,7 @@ type CartWithoutItems = Omit<Cart, "items">;
 // CART_ID, PRODUCT_ID, QUANTITY
 async function findItems(cartId: number) {
   const { rows } = await pool.query<CartItem>(
-    `SELECT product_id AS "productId", quantity
+    `SELECT product_id AS "productId", quantity, cart_id AS "cartId", line_total AS "lineTotal"
      FROM cart_items
      WHERE cart_id = $1
     `,
