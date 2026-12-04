@@ -13,10 +13,10 @@ interface HydrateCartItem {
 }
 
 interface HydrateCartItemApi {
-  id: string;
+  id: number;
   quantity: number;
-  lineTotal?: number;
-  product?: Omit<Product, "description" | "categoryId" | "features">;
+  lineTotal: number;
+  product?: Pick<Product, "id" | "name" | "slug" | "price" | "imgSrc">;
 }
 
 interface HydrateCartApi {
@@ -70,9 +70,9 @@ async function hydrateApiCart(cart: Cart): Promise<HydrateCartApi> {
     if (!product) return null;
 
     return {
-      id: `${item.cartId}-${item.productId}`,
+      id: item.productId,
       quantity: item.quantity,
-      lineTotal: item.lineTotal!,
+      lineTotal: product.price * item.quantity,
       product: {
         id: product.id,
         name: product.name,
@@ -83,16 +83,13 @@ async function hydrateApiCart(cart: Cart): Promise<HydrateCartApi> {
     };
   });
 
-  console.log({ cartWithProducts });
   const enrichedItems = cartWithProducts.filter((item) => item !== null);
 
-  const total = calculateCartTotalApi({ items: enrichedItems });
-
   return {
-    ...cart,
+    id: cart.id,
     items: enrichedItems,
-    totalQuantity: enrichedItems.length,
-    totalPrice: total,
+    totalQuantity: enrichedItems.reduce((sum, item) => sum + item.quantity, 0),
+    totalPrice: calculateCartTotalApi({ items: enrichedItems }),
   };
 }
 
@@ -121,10 +118,7 @@ export async function getCart(cartId: number) {
 }
 
 export function calculateCartTotalApi(cart: { items: HydrateCartItemApi[] }) {
-  return (cart.items || []).reduce(
-    (total, item) => total + item.lineTotal! * item.quantity,
-    0,
-  );
+  return (cart.items || []).reduce((total, item) => total + item.lineTotal, 0);
 }
 
 export function calculateCartTotal(cart: { items: HydrateCartItem[] }) {
