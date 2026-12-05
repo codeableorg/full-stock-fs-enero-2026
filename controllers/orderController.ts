@@ -1,20 +1,18 @@
 import type { Request, Response } from "express";
 import * as orderService from "../services/orderService.ts";
 import { AppError } from "../utils/errorUtils.ts";
+import { toCartView } from "../presenters/cartPresenter.ts";
 
 export async function renderCheckout(req: Request, res: Response) {
-  const cart = req.cart || { items: [], total: 0 };
+  //Todo: remover luego de probar en SPA
+  // const cart = req.cart || { items: [], total: 0 };
 
-  res.render("checkout", {
-    cartItems: cart.items,
-    total: cart.total ?? 0,
-  });
+  res.render("checkout", toCartView(req.cart));
 }
 
 export async function placeOrder(req: Request, res: Response) {
   const shippingInfo = req.body;
   const cartId = req.cartId;
-  console.log(req.user);
 
   if (!cartId) {
     throw new AppError("No puedes crear una orden con el carrito vacío", 400);

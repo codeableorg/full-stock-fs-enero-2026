@@ -1,21 +1,24 @@
 import type { Request, Response } from "express";
 import * as cartService from "../services/cartService.ts";
 import { setCookie } from "../utils/cookieUtils.ts";
+import { toCartApi, toCartView } from "../presenters/cartPresenter.ts";
 // Función escrita con síntaxis flecha por fines educativos
 // Se debería respetar el formato de escritura de funciones global
 // Ver el resto de controllers.
 
 export const renderCart = async (req: Request, res: Response) => {
-  const cart = req.cart || { items: [], total: 0 };
-  cart.total = cartService.calculateCartTotal(cart);
-  res.render("cart", { cartItems: cart.items, total: cart.total });
+  //Todo: remover luego de probar en SPA
+  // const cart = req.cart || { items: [], total: 0 };
+  // cart.total = cartService.calculateCartTotal(cart);
+
+  res.render("cart", toCartView(req.cart));
 };
 
 export const getCart = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const cart = await cartService.getOneCart(Number(id));
+  const cart = await cartService.getCart(Number(id));
 
-  res.json({ data: cart });
+  res.json({ data: toCartApi(cart) });
 };
 
 export const addItem = async (req: Request, res: Response) => {

@@ -3,32 +3,42 @@ import * as productRepository from "../repositories/productRepository.ts";
 import { AppError } from "../utils/errorUtils.ts";
 import type { Cart, Product } from "../types/index.ts";
 
-interface HydrateCartItem {
-  productId: number;
-  imgSrc: string;
-  alt: string;
-  name: string;
-  price: number;
-  quantity: number;
-}
+//Todo: remover luego de probar en SPA
+// interface HydrateCartItem {
+//   productId: number;
+//   imgSrc: string;
+//   alt: string;
+//   name: string;
+//   price: number;
+//   quantity: number;
+// }
 
-interface HydrateCartItemApi {
-  id: number;
+// interface HydrateCartItemApi {
+//   id: number;
+//   quantity: number;
+//   lineTotal: number;
+//   product?: Pick<Product, "id" | "name" | "slug" | "price" | "imgSrc">;
+// }
+
+interface HydrateCartItem {
+  product: Product;
   quantity: number;
   lineTotal: number;
-  product?: Pick<Product, "id" | "name" | "slug" | "price" | "imgSrc">;
 }
 
-interface HydrateCartApi {
-  id: number;
-  items: HydrateCartItemApi[];
-  totalQuantity: number;
-  totalPrice: number;
-}
+//Todo: remover luego de probar en SPA
+// interface HydrateCartApi {
+//   id: number;
+//   items: HydrateCartItemApi[];
+//   totalQuantity: number;
+//   totalPrice: number;
+// }
 
 export interface HydrateCart extends Omit<Cart, "items"> {
+  // id: number;
   items: HydrateCartItem[];
-  total: number;
+  totalQuantity: number;
+  totalPrice: number;
 }
 
 export async function findCart(cartId: number) {
@@ -36,6 +46,63 @@ export async function findCart(cartId: number) {
 }
 
 // Todo: analizar si se puede reforzar tipado
+// async function hydrateCart(cart: Cart): Promise<HydrateCart> {
+//   const products = await productRepository.findAll();
+
+//   const cartWithProducts = cart.items.map((item): HydrateCartItem | null => {
+//     const product = products.find((product) => product.id === item.productId);
+//     if (!product) return null;
+
+//     const price = product.price / 100;
+
+//     return {
+//       imgSrc: product.imgSrc,
+//       alt: product.description,
+//       name: product.name,
+//       productId: item.productId,
+//       price,
+//       quantity: item.quantity,
+//     };
+//   });
+
+//   const enrichedItems = cartWithProducts.filter((item) => item !== null);
+
+//   const total = calculateCartTotal({ items: enrichedItems });
+
+//   return { ...cart, items: enrichedItems, total };
+// }
+
+// async function hydrateApiCart(cart: Cart): Promise<HydrateCartApi> {
+//   const products = await productRepository.findAll();
+
+//   const cartWithProducts = cart.items.map((item): HydrateCartItemApi | null => {
+//     const product = products.find((product) => product.id === item.productId);
+//     if (!product) return null;
+
+//     return {
+//       id: item.productId,
+//       quantity: item.quantity,
+//       lineTotal: product.price * item.quantity,
+//       product: {
+//         id: product.id,
+//         name: product.name,
+//         slug: product.slug,
+//         price: product.price,
+//         imgSrc: product.imgSrc,
+//       },
+//     };
+//   });
+
+//   const enrichedItems = cartWithProducts.filter((item) => item !== null);
+
+//   return {
+//     id: cart.id,
+//     items: enrichedItems,
+//     totalQuantity: enrichedItems.reduce((sum, item) => sum + item.quantity, 0),
+//     totalPrice: calculateCartTotalApi({ items: enrichedItems }),
+//   };
+// }
+
 async function hydrateCart(cart: Cart): Promise<HydrateCart> {
   const products = await productRepository.findAll();
 
@@ -43,53 +110,20 @@ async function hydrateCart(cart: Cart): Promise<HydrateCart> {
     const product = products.find((product) => product.id === item.productId);
     if (!product) return null;
 
-    const price = product.price / 100;
-
     return {
-      imgSrc: product.imgSrc,
-      alt: product.description,
-      name: product.name,
-      productId: item.productId,
-      price,
+      product,
       quantity: item.quantity,
+      lineTotal: item.quantity * product.price,
     };
   });
 
-  const enrichedItems = cartWithProducts.filter((item) => item !== null);
-
-  const total = calculateCartTotal({ items: enrichedItems });
-
-  return { ...cart, items: enrichedItems, total };
-}
-
-async function hydrateApiCart(cart: Cart): Promise<HydrateCartApi> {
-  const products = await productRepository.findAll();
-
-  const cartWithProducts = cart.items.map((item): HydrateCartItemApi | null => {
-    const product = products.find((product) => product.id === item.productId);
-    if (!product) return null;
-
-    return {
-      id: item.productId,
-      quantity: item.quantity,
-      lineTotal: product.price * item.quantity,
-      product: {
-        id: product.id,
-        name: product.name,
-        slug: product.slug,
-        price: product.price,
-        imgSrc: product.imgSrc,
-      },
-    };
-  });
-
-  const enrichedItems = cartWithProducts.filter((item) => item !== null);
+  const items = cartWithProducts.filter((item) => item !== null);
 
   return {
     id: cart.id,
-    items: enrichedItems,
-    totalQuantity: enrichedItems.reduce((sum, item) => sum + item.quantity, 0),
-    totalPrice: calculateCartTotalApi({ items: enrichedItems }),
+    items,
+    totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
+    totalPrice: items.reduce((sum, item) => sum + item.lineTotal, 0),
   };
 }
 
@@ -106,27 +140,27 @@ function toPersistable(cart: Cart): Cart {
   };
 }
 
-export async function getOneCart(cartId: number) {
-  const cart = (await cartRepository.find(cartId)) || { id: cartId, items: [] };
+// export async function getOneCart(cartId: number) {
+//   const cart = (await cartRepository.find(cartId)) || { id: cartId, items: [] };
 
-  return hydrateApiCart(cart);
-}
+//   return hydrateCart(cart);
+// }
 
 export async function getCart(cartId: number) {
   const cart = (await cartRepository.find(cartId)) || { id: cartId, items: [] };
   return hydrateCart(cart);
 }
 
-export function calculateCartTotalApi(cart: { items: HydrateCartItemApi[] }) {
-  return (cart.items || []).reduce((total, item) => total + item.lineTotal, 0);
-}
+// export function calculateCartTotalApi(cart: { items: HydrateCartItem[] }) {
+//   return (cart.items || []).reduce((total, item) => total + item.lineTotal, 0);
+// }
 
-export function calculateCartTotal(cart: { items: HydrateCartItem[] }) {
-  return (cart.items || []).reduce(
-    (total, item) => total + item.price * item.quantity,
-    0,
-  );
-}
+// export function calculateCartTotal(cart: { items: HydrateCartItem[] }) {
+//   return (cart.items || []).reduce(
+//     (total, item) => total + item.price * item.quantity,
+//     0,
+//   );
+// }
 
 export async function getCartByUserId(userId: number) {
   const cart = await cartRepository.findByUserId(userId);

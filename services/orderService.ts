@@ -15,18 +15,15 @@ export async function processCheckout(
     throw new AppError("No puedes crear una orden con el carrito vacío", 400);
   }
 
-  const items = cart.items.map((item) => ({
-    productId: item.productId,
-    name: item.name,
-    price: item.price * 100,
-    imgSrc: item.imgSrc,
-    quantity: item.quantity,
+  const items = cart.items.map(({ product, quantity }) => ({
+    productId: product.id,
+    name: product.name,
+    price: product.price * 100,
+    imgSrc: product.imgSrc,
+    quantity: quantity,
   }));
 
-  const total = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  const total = cart.totalPrice;
 
   if (!userId) {
     const user = await userService.getUserByEmail(shippingInfo.email);

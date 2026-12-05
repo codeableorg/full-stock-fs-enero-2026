@@ -11,10 +11,7 @@ const injectCart = (
   req.cart = cart;
   req.cartId = cart.id;
 
-  res.locals.cartItemsCount = cart.items.reduce(
-    (acc, item) => acc + item.quantity,
-    0,
-  );
+  res.locals.cartItemsCount = cart.totalQuantity;
 };
 
 export async function cartContext(
