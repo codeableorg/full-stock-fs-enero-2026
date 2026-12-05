@@ -15,10 +15,9 @@ export const renderCart = async (req: Request, res: Response) => {
 };
 
 export const getCart = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const cart = await cartService.getCart(Number(id));
+  const data = req.cart ? toCartApi(req.cart) : null;
 
-  res.json({ data: toCartApi(cart) });
+  res.json({ data });
 };
 
 export const addItem = async (req: Request, res: Response) => {
