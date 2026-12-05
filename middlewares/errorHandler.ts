@@ -25,3 +25,18 @@ export function errorHandler(
     errorMessage: message,
   });
 }
+
+export function errorApiHandler(
+  err: unknown,
+  req: Request,
+  res: Response,
+  _next: NextFunction,
+) {
+  console.error(err);
+
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({ error: err.message });
+  }
+
+  return res.status(500).json({ error: "Error interno del servidor" });
+}
