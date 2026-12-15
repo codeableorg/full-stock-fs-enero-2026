@@ -13,8 +13,9 @@ const app = express();
 const PORT = 3000;
 
 const COOKIE_SECRET = process.env.COOKIE_SECRET || "full-stock-cookie-secret";
+const CORS_ORIGINS = process.env.CORS_ORIGINS || "http://localhost:5173";
 
-app.use(cors());
+app.use(cors({ origin: CORS_ORIGINS, credentials: true }));
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
 
