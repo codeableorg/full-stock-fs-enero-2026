@@ -225,6 +225,44 @@ export async function addItem(
   return cart;
 }
 
+export async function createItem(
+  cartId: number | null,
+  productId: number,
+  quantity: number,
+  userId: number | null,
+) {
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    throw new AppError("Cantidad inválida", 400);
+  }
+
+  if (!Number.isInteger(productId)) {
+    throw new AppError("Producto inválido", 400);
+  }
+
+  const product = await productRepository.find(productId);
+
+  if (!product) {
+    throw new AppError("Producto no encontrado", 404);
+  }
+
+  const cart = await getOrCreateCart(cartId, userId);
+
+  if (!cart) {
+    throw new AppError("Carrito no encontrado", 404);
+  }
+
+  const itemFound = cart.items.some((item) => item.productId === productId);
+
+  if (itemFound) {
+    throw new AppError("El producto ya existe en el carrito", 409);
+  }
+
+  cart.items.push({ productId, quantity });
+
+  await cartRepository.update(toPersistable(cart));
+  return cart;
+}
+
 export async function updateItem(
   cartId: number,
   productId: number,

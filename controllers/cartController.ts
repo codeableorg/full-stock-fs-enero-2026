@@ -37,6 +37,23 @@ export const addItem = async (req: Request, res: Response) => {
   res.redirect("/cart");
 };
 
+export async function addItemToCart(req: Request, res: Response) {
+  const { productId, quantity } = req.body;
+
+  const cart = await cartService.createItem(
+    req.cartId ?? null,
+    Number(productId),
+    Number(quantity),
+    req.user?.id ?? null,
+  );
+
+  if (!req.user && cart.id !== req.cartId) {
+    setCookie(res, "cartId", cart.id);
+  }
+
+  return res.status(201).json({ data: "Item añadido" });
+}
+
 export async function updateItem(req: Request, res: Response) {
   const { productId, action } = req.body;
   const cartId = req.cartId;
