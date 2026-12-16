@@ -18,6 +18,7 @@ const CORS_ORIGINS = process.env.CORS_ORIGINS || "http://localhost:5173";
 app.use(cors({ origin: CORS_ORIGINS, credentials: true }));
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 
 app.set("view engine", "ejs");
 
