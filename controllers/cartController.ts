@@ -51,7 +51,10 @@ export async function addItemToCart(req: Request, res: Response) {
     setCookie(res, "cartId", cart.id);
   }
 
-  return res.status(201).json({ data: "Item añadido" });
+  const hydratedCart = await cartService.getCart(cart.id);
+  const item = hydratedCart.items.find((item) => item.product.id === productId);
+
+  return res.status(201).json({ data: { id: item?.product.id, ...item } });
 }
 
 export async function updateItem(req: Request, res: Response) {
