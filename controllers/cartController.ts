@@ -70,7 +70,7 @@ export async function updateItemToCart(req: Request, res: Response) {
   const hydratedCart = await cartService.getCart(cartId);
   const item = hydratedCart.items.find((item) => item.product.id === productId);
 
-  return res.status(201).json({ data: { id: item?.product.id, ...item } });
+  res.json({ data: { id: item?.product.id, ...item } });
 }
 
 export async function updateItem(req: Request, res: Response) {
