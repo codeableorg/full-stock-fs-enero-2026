@@ -84,6 +84,17 @@ export async function updateItem(req: Request, res: Response) {
   res.redirect("/cart");
 }
 
+export async function deleteItemToCart(req: Request, res: Response) {
+  const cartId = req.cartId;
+  if (!cartId) throw new AppError("Carrito no encontrado", 404);
+
+  const productId = Number(req.params.itemId);
+
+  await cartService.deleteItem(cartId, productId);
+
+  res.status(204).end();
+}
+
 export async function deleteItem(req: Request, res: Response) {
   const { productId } = req.body;
   const cartId = req.cartId;

@@ -7,6 +7,6 @@ cartRouter.get("/", cartController.getCart);
 //TODO: falta implementar
 cartRouter.post("/items", cartController.addItemToCart);
 cartRouter.patch("/items/:itemId", cartController.updateItemToCart);
-// .delete
+cartRouter.delete("/items/:itemId", cartController.deleteItemToCart);
 
 export default cartRouter;
