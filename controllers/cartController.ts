@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import * as cartService from "../services/cartService.ts";
 import { setCookie } from "../utils/cookieUtils.ts";
 import { toCartApi, toCartView } from "../presenters/cartPresenter.ts";
+import { AppError } from "../utils/errorUtils.ts";
 // Función escrita con síntaxis flecha por fines educativos
 // Se debería respetar el formato de escritura de funciones global
 // Ver el resto de controllers.
@@ -52,6 +53,21 @@ export async function addItemToCart(req: Request, res: Response) {
   }
 
   const hydratedCart = await cartService.getCart(cart.id);
+  const item = hydratedCart.items.find((item) => item.product.id === productId);
+
+  return res.status(201).json({ data: { id: item?.product.id, ...item } });
+}
+
+export async function updateItemToCart(req: Request, res: Response) {
+  const cartId = req.cartId;
+  if (!cartId) throw new AppError("Carrito no encontrado", 404);
+
+  const productId = Number(req.params.itemId);
+  const { quantity } = req.body;
+
+  await cartService.updateItemQuantity(cartId, productId, quantity);
+
+  const hydratedCart = await cartService.getCart(cartId);
   const item = hydratedCart.items.find((item) => item.product.id === productId);
 
   return res.status(201).json({ data: { id: item?.product.id, ...item } });

@@ -304,6 +304,31 @@ export async function updateItem(
   await cartRepository.update(toPersistable(cart));
 }
 
+export async function updateItemQuantity(
+  cartId: number,
+  productId: number,
+  quantity: number,
+) {
+  if (!Number.isInteger(productId)) {
+    throw new AppError("Producto inválido", 400);
+  }
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    throw new AppError("Cantidad inválida", 400);
+  }
+
+  const cart = await cartRepository.find(cartId);
+  const item = cart?.items.find((item) => item.productId === productId);
+
+  if (!cart || !item) {
+    throw new AppError("Item no encontrado", 404);
+  }
+
+  item.quantity = quantity;
+
+  await cartRepository.update(toPersistable(cart));
+}
+
 export async function deleteItem(cartId: number, productId: number) {
   if (!Number.isInteger(productId)) {
     throw new AppError("Producto inválido", 400);

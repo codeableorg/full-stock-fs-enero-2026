@@ -6,7 +6,7 @@ const cartRouter = Router();
 cartRouter.get("/", cartController.getCart);
 //TODO: falta implementar
 cartRouter.post("/items", cartController.addItemToCart);
-// .patch("/items/:itemId")
+cartRouter.patch("/items/:itemId", cartController.updateItemToCart);
 // .delete
 
 export default cartRouter;
